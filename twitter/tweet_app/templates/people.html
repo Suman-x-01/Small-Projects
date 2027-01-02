@@ -1,0 +1,10 @@
+{% extends "layout.html" %}
+{% block title %}{{ title }} | Twitter{% endblock title %}
+{% block content %}
+<div class="card p-4 my-3 mx-auto" style="max-width: 480px;">
+  <h2 class="h4">{{ title }} · {{ owner.username }}</h2>
+  {% for person in users %}
+  <a class="btn btn-glass text-start mt-2" href="{% url 'profile' person.username %}">{{ person.username }}</a>
+  {% empty %}<p class="text-secondary mb-0">Nobody yet.</p>{% endfor %}
+</div>
+{% endblock content %}

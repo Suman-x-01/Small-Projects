@@ -1,15 +1,32 @@
-{% include "layout.html" %}
+{% extends "layout.html" %}
+
+{% block title %}Register | Twitter{% endblock title %}
 
 {% block content %}
-<h2>Registration Form</h2>
+<style>
+  .auth { max-width: 420px; margin: 2rem auto; padding: 1.75rem; animation: rise .6s cubic-bezier(.2,.8,.2,1) both; }
+  .auth .btn-solid { width: 100%; }
+  @keyframes rise { from { opacity: 0; transform: translateY(24px) scale(.97); } }
+</style>
 
-<form method="post">
+<div class="card auth">
+  <h2 class="h4 text-center mb-4">Register</h2>
 
+  {% for error in form.non_field_errors %}<div class="alert alert-danger">{{ error }}</div>{% endfor %}
+
+  <form method="post">
     {% csrf_token %}
-    {{form.as_p}}
-    <button class="btn btn-primary" type="submit">Register</button>
-</form>
-<p>Don't have an account ? <a href="{% url "login" %}">Login Here</a></p>
+    {% for field in form %}
+    <div class="mb-3">
+      <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+      <input class="form-control" type="{{ field.field.widget.input_type }}" name="{{ field.html_name }}" id="{{ field.id_for_label }}"
+             {% if field.field.widget.input_type != "password" %}value="{{ field.value|default_if_none:'' }}"{% endif %} required>
+      {% for error in field.errors %}<div class="small text-danger mt-1">{{ error }}</div>{% endfor %}
+    </div>
+    {% endfor %}
+    <button class="btn btn-solid mt-2" type="submit">Register</button>
+  </form>
 
-
-{% endblock  %}
+  <p class="text-center text-secondary mt-3 mb-0">Already have an account? <a class="link-light" href="{% url 'login' %}">Login here</a></p>
+</div>
+{% endblock content %}

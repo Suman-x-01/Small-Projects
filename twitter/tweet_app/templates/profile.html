@@ -1,0 +1,37 @@
+{% extends "layout.html" %}
+
+{% block title %}{{ owner.username }} | Twitter{% endblock title %}
+
+{% block content %}
+<div class="card p-4 my-3 mx-auto text-center" style="max-width: 540px;">
+  {% if info.photo %}
+  <img src="{{ info.photo.url }}" alt="Profile photo" class="rounded-circle mx-auto mb-2" width="96" height="96" style="object-fit: cover;">
+  {% endif %}
+  <h2 class="h4">{{ owner.username }}</h2>
+  <p class="mb-1">{{ info.bio }}</p>
+  <small class="text-secondary">Joined {{ owner.date_joined|date:"F Y" }} · {{ page_obj.paginator.count }} tweet{{ page_obj.paginator.count|pluralize }}</small>
+  <p class="mt-2 mb-0">
+    <a class="link-light me-3" href="{% url 'followers' owner.username %}">{{ info.followers.count }} follower{{ info.followers.count|pluralize }}</a>
+    <a class="link-light" href="{% url 'following' owner.username %}">{{ owner.following.count }} following</a>
+  </p>
+  {% if user.is_authenticated and user != owner %}
+  <form method="post" action="{% url 'toggle_follow' owner.username %}" class="mt-3">
+    {% csrf_token %}
+    {% if user in info.followers.all %}<button class="btn btn-glass btn-logout">Unfollow</button>{% else %}<button class="btn btn-solid">Follow</button>{% endif %}
+  </form>
+  {% endif %}
+
+  {% if form %}
+  <button class="btn btn-glass mx-auto mt-3" type="button" data-bs-toggle="collapse" data-bs-target="#editProfile">Edit profile</button>
+  <div class="collapse text-start {% if form.errors or request.GET.edit %}show{% endif %}" id="editProfile">
+    <form method="post" enctype="multipart/form-data" class="pt-3">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit" class="btn btn-solid">Save</button>
+    </form>
+  </div>
+  {% endif %}
+</div>
+
+{% include "_feed.html" %}
+{% endblock content %}
